@@ -2,8 +2,8 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Cadeaubon</title>
-<meta name="claude:search" content="A personal digital gift card (cadeaubon) page with a spending limit. The visitor sees how much was spent, types an amount and taps Redeem, which sends a push notification to the gift giver with a Revolut payment link. When the limit is reached she can request extra credit (pookie tax) up to three times. Styled like a minimal dark bank card.">
+<title>Personal Giftcard</title>
+<meta name="claude:search" content="A personal digital gift card (Personal Giftcard) page with a spending limit. The visitor sees how much was spent, types an amount and taps Redeem, which sends a push notification to the gift giver with a Revolut payment link. When the limit is reached she can request extra credit (pookie tax) up to three times. Styled like a minimal dark bank card.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -60,9 +60,9 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 <body>
 <main>
   <div class="card" aria-hidden="true">
-    <div class="top"><div class="brand">Cadeaubon</div><div class="chip"></div></div>
+    <div class="top"><div class="brand">Personal Giftcard</div><div class="chip"></div></div>
     <div>
-      <div class="title">Cadeaubon</div>
+      <div class="title">Personal Giftcard</div>
       <div class="for" id="forname"></div>
     </div>
     <div class="num">•••• •••• •••• 2026</div>
@@ -166,7 +166,7 @@ function render(){
   tax.hidden = !canTax;
   tax.textContent = "Request pookie tax (+\u20AC" + TAX_STEP + ")";
   var spentAll = rem === 0 && state.tax >= TAX_MAX;
-  taxmsg.textContent = spentAll ? "Je cadeaubon is helemaal op \uD83C\uDF81" : "";
+  taxmsg.textContent = spentAll ? "Je Personal Giftcard is helemaal op \uD83C\uDF81" : "";
   taxmsg.hidden = !spentAll;
   amt.disabled = rem === 0;
   go.textContent = sending ? "Versturen\u2026" : "Inwisselen";
@@ -195,7 +195,7 @@ function send(){
         $("doneleft").textContent = rem > 0 ? "Nog " + eur(rem) + " over." : "Je limiet is bereikt.";
         $("form").hidden = true; $("done").hidden = false;
       } else {
-        var text = "Cadeaubon inwisselen: " + eur(c) + " \uD83D\uDCB8\nBetaal via: https://revolut.me/" + REVTAG;
+        var text = "Personal Giftcard inwisselen: " + eur(c) + " \uD83D\uDCB8\nBetaal via: https://revolut.me/" + REVTAG;
         var href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(text);
         errEl.innerHTML = "Versturen is niet gelukt. Probeer het nog eens, of <a target=\"_blank\" rel=\"noopener\" href=\"" + href + "\">stuur een WhatsApp-bericht</a>. Doe dat alleen als het opnieuw misgaat, dan wordt je tegoed niet dubbel geteld.";
         errEl.hidden = false;
