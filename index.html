@@ -69,7 +69,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
   </div>
 
   <div class="meter">
-    <div class="row"><span>Spent<strong id="spent"></strong></span><span>Limiet<strong id="limit"></strong></span></div>
+    <div class="row"><span>Spent<strong id="spent"></strong></span><span>Limit<strong id="limit"></strong></span></div>
     <div class="bar"><i id="fill"></i></div>
     <div class="row small"><span id="left"></span><span id="taxinfo"></span></div>
   </div>
@@ -160,7 +160,7 @@ function render(){
   $("spent").textContent = eur(state.spent);
   $("limit").textContent = eur(lim);
   $("fill").style.width = Math.min(100, state.spent / lim * 100) + "%";
-  $("left").textContent = rem > 0 ? "Nog " + eur(rem) + " over" : "Limit reached";
+  $("left").textContent = rem > 0 ? eur(rem) + " left" : "Limit reached";
   $("taxinfo").textContent = "Pookie tax: " + state.tax + "/" + TAX_MAX;
   var canTax = rem === 0 && state.tax < TAX_MAX;
   tax.hidden = !canTax;
