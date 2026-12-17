@@ -69,24 +69,24 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
   </div>
 
   <div class="meter">
-    <div class="row"><span>Besteed<strong id="spent"></strong></span><span>Limiet<strong id="limit"></strong></span></div>
+    <div class="row"><span>Spent<strong id="spent"></strong></span><span>Limiet<strong id="limit"></strong></span></div>
     <div class="bar"><i id="fill"></i></div>
     <div class="row small"><span id="left"></span><span id="taxinfo"></span></div>
   </div>
 
   <section id="form">
-    <h1>Tijd om te shoppen 🎁</h1>
-    <p class="lead">Kies een bedrag en tik op inwisselen. Ik krijg direct een melding en regel de rest.</p>
+    <h1>Time for shopping! 🎁</h1>
+    <p class="lead">Choose an amount and click redeem. Pookie will be notified and take care of the rest.</p>
 
-    <label for="amt">Bedrag</label>
-    <div class="field"><span>€</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Bedrag in euro"></div>
+    <label for="amt">Amount</label>
+    <div class="field"><span>€</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in euro"></div>
     <div class="chips">
       <button type="button" data-v="10">€10</button>
       <button type="button" data-v="25">€25</button>
       <button type="button" data-v="50">€50</button>
     </div>
 
-    <button id="go" class="btn" type="button" disabled>Inwisselen</button>
+    <button id="go" class="btn" type="button" disabled>Redeem</button>
     <p id="hint" class="hint" hidden></p>
     <button id="tax" class="btn ghost" type="button" hidden></button>
     <p id="taxmsg" class="taxmsg" hidden></p>
@@ -95,9 +95,9 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 
   <section id="done" class="done" hidden>
     <div class="tick">🎉</div>
-    <h1>Verstuurd!</h1>
-    <p class="lead">Je verzoek van <strong id="sent"></strong> is binnen. <span id="doneleft"></span></p>
-    <button id="again" class="btn ghost" type="button">Nog een bedrag</button>
+    <h1>Sent!</h1>
+    <p class="lead">Your request of <strong id="sent"></strong> has been sent. <span id="doneleft"></span></p>
+    <button id="again" class="btn ghost" type="button">Another amount</button>
   </section>
 </main>
 
@@ -105,7 +105,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 var WORKER_URL = "https://shiny-haze-c38c.e-j-m-hamberg.workers.dev/";
 var T1="ahel", T2="iede", T3="s"; 
 var REVTAG = T3+T1+T2;
-var NAME = "Redeemed amount from christmas giftcard";
+var NAME = "Homemade christmas giftcard";
 var P1 = "316", P2 = "8364", P3 = "9119";
 var PHONE = P1 + P2 + P3;
 var LIMIT0 = 150, TAX_STEP = 50, TAX_MAX = 3, KEY = "cb_state_v1";
@@ -160,16 +160,16 @@ function render(){
   $("spent").textContent = eur(state.spent);
   $("limit").textContent = eur(lim);
   $("fill").style.width = Math.min(100, state.spent / lim * 100) + "%";
-  $("left").textContent = rem > 0 ? "Nog " + eur(rem) + " over" : "Limiet bereikt";
+  $("left").textContent = rem > 0 ? "Nog " + eur(rem) + " over" : "Limit reached";
   $("taxinfo").textContent = "Pookie tax: " + state.tax + "/" + TAX_MAX;
   var canTax = rem === 0 && state.tax < TAX_MAX;
   tax.hidden = !canTax;
-  tax.textContent = "Request pookie tax (+\u20AC" + TAX_STEP + ")";
+  tax.textContent = "Request extra pookie tax (+\u20AC" + TAX_STEP + ")";
   var spentAll = rem === 0 && state.tax >= TAX_MAX;
-  taxmsg.textContent = spentAll ? "Je Personal Giftcard is helemaal op \uD83C\uDF81" : "";
+  taxmsg.textContent = spentAll ? "Your personal giftcard is completely redeemed now \uD83C\uDF81" : "";
   taxmsg.hidden = !spentAll;
   amt.disabled = rem === 0;
-  go.textContent = sending ? "Versturen\u2026" : "Inwisselen";
+  go.textContent = sending ? "Send\u2026" : "Redeem";
   document.querySelectorAll(".chips button").forEach(function(b){
     b.disabled = rem === 0 || Number(b.getAttribute("data-v")) * 100 > rem;
   });
@@ -192,12 +192,12 @@ function send(){
       if (ok) {
         $("sent").textContent = eur(c);
         var rem = remC();
-        $("doneleft").textContent = rem > 0 ? "Nog " + eur(rem) + " over." : "Je limiet is bereikt.";
+        $("doneleft").textContent = rem > 0 ? "Nog " + eur(rem) + " over." : "Your limit has been reached.";
         $("form").hidden = true; $("done").hidden = false;
       } else {
-        var text = "Personal Giftcard inwisselen: " + eur(c) + " \uD83D\uDCB8\nBetaal via: https://revolut.me/" + REVTAG;
+        var text = "Redeem personal giftcard: " + eur(c) + " \uD83D\uDCB8\nPay with revolut: https://revolut.me/" + REVTAG;
         var href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(text);
-        errEl.innerHTML = "Versturen is niet gelukt. Probeer het nog eens, of <a target=\"_blank\" rel=\"noopener\" href=\"" + href + "\">stuur een WhatsApp-bericht</a>. Doe dat alleen als het opnieuw misgaat, dan wordt je tegoed niet dubbel geteld.";
+        errEl.innerHTML = "Request not sent. Please try again, or <a target=\"_blank\" rel=\"noopener\" href=\"" + href + "\">send a WhatsApp-message</a>. Only do this if it fails a second time. Otherwise your amount might be credited twice.";
         errEl.hidden = false;
       }
       render();
@@ -213,10 +213,10 @@ function requestTax(){
     .then(function(ok){
       sending = false; render();
       if (ok) {
-        taxmsg.textContent = "Limiet verhoogd met \u20AC" + TAX_STEP + " \uD83C\uDF89";
+        taxmsg.textContent = "Limit increased with \u20AC" + TAX_STEP + " \uD83C\uDF89";
         taxmsg.hidden = false;
       } else {
-        errEl.textContent = "Versturen is niet gelukt. Probeer het nog eens.";
+        errEl.textContent = "Requesrt not sent. try again.";
         errEl.hidden = false;
       }
     });
