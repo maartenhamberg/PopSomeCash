@@ -193,7 +193,7 @@ function send(){
       if (ok) {
         $("sent").textContent = eur(c);
         var rem = remC();
-        $("doneleft").textContent = rem > 0 ? "Nog " + eur(rem) + " over." : "Your limit has been reached.";
+        $("doneleft").textContent = rem > 0 ? "Still " + eur(rem) + " left to redeem." : "Your limit has been reached.";
         $("form").hidden = true; $("done").hidden = false;
       } else {
         var text = "Redeem personal giftcard: " + eur(c) + " \uD83D\uDCB8\nPay with revolut: https://revolut.me/" + REVTAG;
