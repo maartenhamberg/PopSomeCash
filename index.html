@@ -179,7 +179,7 @@ function render(){
   $("limit").textContent = eur(lim);
   $("fill").style.width = Math.min(100, state.spent / lim * 100) + "%";
   $("left").textContent = rem > 0 ? eur(rem) + " left" : "Limit reached";
-  $("taxinfo").textContent = taxUsed() ? "Pookie tax: +" + eur(state.tax) + " used" : "Pookie tax: 1 available";
+  $("taxinfo").textContent = taxUsed() ? "Pookie tax: +" + eur(state.tax) + " used" : "";
   var canTax = rem === 0 && !taxUsed();
   if (!canTax) taxOpen = false;
   tax.hidden = !canTax || taxOpen;
