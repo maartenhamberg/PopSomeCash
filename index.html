@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Personal Giftcard</title>
-<meta name="claude:search" content="A personal digital gift card (Personal Giftcard) page with a spending limit. The visitor sees how much was spent, types an amount and taps Redeem, which sends a push notification to the gift giver with a Revolut payment link. When the limit is reached she can request extra credit (pookie tax) up to three times. Styled like a minimal dark bank card.">
+<meta name="claude:search" content="A personal digital gift card (Personal Giftcard) page with a spending limit. The visitor sees how much was spent, types an amount and taps Redeem, which sends a push notification to the gift giver with a Revolut payment link. When the limit is reached she can request extra credit (pookie tax) once, and choose the amount herself. Styled like a minimal dark bank card.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -54,6 +54,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 .done .tick{font-size:48px}
 .err{color:var(--err);margin:14px 0 0;font-size:14px;line-height:1.5;text-align:center}
 .err a{color:inherit}
+#taxform{margin-top:16px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -90,6 +91,13 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
     <button id="go" class="btn" type="button" disabled>Redeem</button>
     <p id="hint" class="hint" hidden></p>
     <button id="tax" class="btn ghost" type="button" hidden></button>
+    <div id="taxform" hidden>
+      <label for="taxamt">Extra amount</label>
+      <div class="field"><span>€</span><input id="taxamt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Extra amount in euro"></div>
+      <p id="taxhint" class="hint"></p>
+      <button id="taxgo" class="btn" type="button" style="margin-top:12px" disabled>Send pookie tax request</button>
+      <button id="taxcancel" class="btn ghost" type="button">Cancel</button>
+    </div>
     <p id="taxmsg" class="taxmsg" hidden></p>
     <p id="err" class="err" hidden></p>
   </section>
@@ -109,10 +117,12 @@ var REVTAG = T3+T1+T2;
 var NAME = "Saheli";
 var P1 = "316", P2 = "8364", P3 = "9119";
 var PHONE = P1 + P2 + P3;
-var LIMIT0 = 75, TAX_STEP = 25, TAX_MAX = 3, KEY = "cb_state_v1";
+var LIMIT0 = 150, TAX_CAP = 150, KEY = "cb_state_v2";
+var taxOpen = false;
 
 function $(id){ return document.getElementById(id); }
 var amt = $("amt"), go = $("go"), tax = $("tax"), errEl = $("err"), hint = $("hint"), taxmsg = $("taxmsg");
+var taxform = $("taxform"), taxamt = $("taxamt"), taxgo = $("taxgo"), taxcancel = $("taxcancel"), taxhint = $("taxhint");
 var sending = false;
 $("forname").textContent = NAME;
 
@@ -120,7 +130,7 @@ function load(){
   try {
     var s = JSON.parse(localStorage.getItem(KEY));
     if (s && isFinite(s.spent) && isFinite(s.tax)) {
-      return { spent: Math.max(0, Math.round(s.spent)), tax: Math.min(TAX_MAX, Math.max(0, Math.round(s.tax))) };
+      return { spent: Math.max(0, Math.round(s.spent)), tax: Math.min(TAX_CAP * 100, Math.max(0, Math.round(s.tax))) };
     }
   } catch (e) {}
   return { spent: 0, tax: 0 };
@@ -128,7 +138,8 @@ function load(){
 var state = load();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-function limitC(){ return (LIMIT0 + TAX_STEP * state.tax) * 100; }
+function limitC(){ return LIMIT0 * 100 + state.tax; }
+function taxUsed(){ return state.tax > 0; }
 function remC(){ return Math.max(0, limitC() - state.spent); }
 function eur(c){ return "\u20AC" + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2).replace(".", ",")); }
 function parse(v){
@@ -149,11 +160,17 @@ function notify(payload){
 function update(){
   var n = parse(amt.value), rem = remC(), c = n === null ? 0 : Math.round(n * 100);
   if (n !== null && rem > 0 && c > rem) {
-    hint.textContent = "Je kunt maximaal " + eur(rem) + " inwisselen.";
+    hint.textContent = "You can redeem a maximum of " + eur(rem) + ".";
     hint.hidden = false;
   } else { hint.hidden = true; }
   go.disabled = sending || n === null || rem === 0 || c > rem;
   tax.disabled = sending;
+  var tn = parse(taxamt.value);
+  taxgo.disabled = sending || tn === null || tn > TAX_CAP;
+  taxcancel.disabled = sending;
+  taxhint.textContent = (tn !== null && tn > TAX_CAP)
+    ? "The maximum is " + eur(TAX_CAP * 100) + "."
+    : "You can only use pookie tax once (max " + eur(TAX_CAP * 100) + "), so choose wisely \uD83D\uDE09";
 }
 
 function render(){
@@ -162,11 +179,14 @@ function render(){
   $("limit").textContent = eur(lim);
   $("fill").style.width = Math.min(100, state.spent / lim * 100) + "%";
   $("left").textContent = rem > 0 ? eur(rem) + " left" : "Limit reached";
-  $("taxinfo").textContent = "Pookie tax: " + state.tax + "/" + TAX_MAX;
-  var canTax = rem === 0 && state.tax < TAX_MAX;
-  tax.hidden = !canTax;
-  tax.textContent = "Request extra pookie tax (+\u20AC" + TAX_STEP + ")";
-  var spentAll = rem === 0 && state.tax >= TAX_MAX;
+  $("taxinfo").textContent = taxUsed() ? "Pookie tax: +" + eur(state.tax) + " used" : "Pookie tax: 1 available";
+  var canTax = rem === 0 && !taxUsed();
+  if (!canTax) taxOpen = false;
+  tax.hidden = !canTax || taxOpen;
+  taxform.hidden = !(canTax && taxOpen);
+  tax.textContent = "Request extra pookie tax (one time)";
+  taxgo.textContent = sending ? "Send\u2026" : "Send pookie tax request";
+  var spentAll = rem === 0 && taxUsed();
   taxmsg.textContent = spentAll ? "Your personal giftcard is completely redeemed now \uD83C\uDF81" : "";
   taxmsg.hidden = !spentAll;
   amt.disabled = rem === 0;
@@ -205,19 +225,32 @@ function send(){
     });
 }
 
-function requestTax(){
-  if (sending || remC() > 0 || state.tax >= TAX_MAX) return;
-  sending = true; errEl.hidden = true; tax.textContent = "Versturen\u2026"; update();
-  var next = state.tax + 1, newLimit = LIMIT0 + TAX_STEP * next;
-  notify({ type: "tax", n: next, limit: (LIMIT0 + TAX_STEP * next) * 100, spent: state.spent })
-    .then(function(){ state.tax = next; save(); return true; }, function(){ return false; })
+function openTax(){
+  if (sending || remC() > 0 || taxUsed()) return;
+  taxOpen = true; errEl.hidden = true; render(); taxamt.focus();
+}
+
+function cancelTax(){
+  if (sending) return;
+  taxOpen = false; taxamt.value = ""; render();
+}
+
+function sendTax(){
+  var n = parse(taxamt.value);
+  if (n === null || n > TAX_CAP || sending || remC() > 0 || taxUsed()) return;
+  var extra = Math.round(n * 100);
+  sending = true; errEl.hidden = true; render();
+  notify({ type: "tax", amount: extra, limit: LIMIT0 * 100 + extra, spent: state.spent })
+    .then(function(){ state.tax = extra; save(); return true; }, function(){ return false; })
     .then(function(ok){
-      sending = false; render();
+      sending = false;
+      if (ok) { taxOpen = false; taxamt.value = ""; }
+      render();
       if (ok) {
-        taxmsg.textContent = "Limit increased with \u20AC" + TAX_STEP + " \uD83C\uDF89";
+        taxmsg.textContent = "Limit increased by " + eur(extra) + " \uD83C\uDF89";
         taxmsg.hidden = false;
       } else {
-        errEl.textContent = "Requesrt not sent. try again.";
+        errEl.textContent = "Request not sent. Please try again.";
         errEl.hidden = false;
       }
     });
@@ -225,7 +258,10 @@ function requestTax(){
 
 amt.addEventListener("input", update);
 go.addEventListener("click", send);
-tax.addEventListener("click", requestTax);
+tax.addEventListener("click", openTax);
+taxgo.addEventListener("click", sendTax);
+taxcancel.addEventListener("click", cancelTax);
+taxamt.addEventListener("input", update);
 document.querySelectorAll(".chips button").forEach(function(b){
   b.addEventListener("click", function(){ amt.value = b.getAttribute("data-v"); update(); });
 });
